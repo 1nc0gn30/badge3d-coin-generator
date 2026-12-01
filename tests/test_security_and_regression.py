@@ -1,4 +1,4 @@
-"""Comprehensive Security, Protocol Hygiene & Functional Regression Suite (v2.7.0).
+"""Comprehensive Security, Protocol Hygiene & Functional Regression Suite (v2.8.0).
 
 Covers every P0/P1/P2 finding from Whiteboard Audit #019:
 - Static path traversal closure (../, %2e%2e, null bytes, symlink escapes)
@@ -425,4 +425,4 @@ def test_gcode_extrusion_matches_computed_filament_within_2_percent() -> None:
 
 
 def test_version_is_pinned_release() -> None:
-    assert __version__ == "2.7.0"
+    assert __version__ == "2.8.0"

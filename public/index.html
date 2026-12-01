@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Badge3D Coin Studio v2.7.0 — 3D WebGL Coin &amp; Relief Token Generator</title>
+  <title>Badge3D Coin Studio v2.8.0 — 3D WebGL Coin &amp; Relief Token Generator</title>
   <meta name="description" content="Zero-egress 3D coin, medallion, and relief badge generator with real-time PBR metallic shaders, watertight 2-manifold Python STL/OBJ/GLB exports, and Marlin G-code slicer. 100% free and open-access.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -11,20 +11,20 @@
   <link rel="canonical" href="https://badge3d-coin-studio.netlify.app/">
 
   <!-- OpenGraph -->
-  <meta property="og:title" content="Badge3D Coin Studio v2.7.0 — 3D Coin &amp; Relief Token Generator">
+  <meta property="og:title" content="Badge3D Coin Studio v2.8.0 — 3D Coin &amp; Relief Token Generator">
   <meta property="og:description" content="Parametric 3D coin, medallion, and relief badge workstation with watertight STL/OBJ/GLB export and Marlin G-code slicing.">
   <meta property="og:url" content="https://badge3d-coin-studio.netlify.app/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://badge3d-coin-studio.netlify.app/assets/banner.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Badge3D Coin Generator v2.7.0 — Parametric 3D Coin, Medallion and Relief Studio">
+  <meta property="og:image:alt" content="Badge3D Coin Generator v2.8.0 — Parametric 3D Coin, Medallion and Relief Studio">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@1nc0gn30">
   <meta name="twitter:creator" content="@1nc0gn30">
-  <meta name="twitter:title" content="Badge3D Coin Studio v2.7.0 — 3D Coin &amp; Relief Token Generator">
+  <meta name="twitter:title" content="Badge3D Coin Studio v2.8.0 — 3D Coin &amp; Relief Token Generator">
   <meta name="twitter:description" content="Parametric 3D coin, medallion, and relief badge workstation with watertight STL/OBJ/GLB export and Marlin G-code slicing.">
   <meta name="twitter:image" content="https://badge3d-coin-studio.netlify.app/assets/banner.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
@@ -38,7 +38,7 @@
         "@type": ["WebApplication", "SoftwareApplication"],
         "@id": "https://badge3d-coin-studio.netlify.app/#app",
         "name": "Badge3D Coin Generator",
-        "softwareVersion": "2.7.0",
+        "softwareVersion": "2.8.0",
         "url": "https://badge3d-coin-studio.netlify.app/",
         "applicationCategory": "DesignApplication",
         "operatingSystem": "All",
@@ -1000,7 +1000,7 @@
       <img src="/assets/icon.png" alt="Badge3D Coin Generator Emblem" class="brand-logo">
       <h1 class="brand-title">
         Badge3D Coin Studio
-        <span class="brand-badge">v2.7.0</span>
+        <span class="brand-badge">v2.8.0</span>
       </h1>
     </div>
 
@@ -1254,6 +1254,9 @@
           </button>
           <button type="button" id="btn-copy-mcp" class="btn-secondary" onclick="copyMCPToolCall()">
             Copy MCP coin_generate Call
+          </button>
+          <button type="button" id="btn-copy-design-link" class="btn-secondary" onclick="copyDesignLink()">
+            Copy Shareable Design Link
           </button>
         </div>
       </section>
@@ -1919,6 +1922,110 @@
       showToast(`Applied preset: ${presetKey.replace(/_/g, ' ').toUpperCase()}`);
     }
 
+    // --- Shareable Design Deep Links (v2.8.0): ?preset=&shape=&radius=&...&metal= ---
+    const DESIGN_LINK_NUM_KEYS = {
+      radius: 'param-radius', thickness: 'param-thickness', rim: 'param-rim-width',
+      rimH: 'param-rim-height', bevel: 'param-rim-bevel', serr: 'param-serrations',
+      serrD: 'param-serration-depth', relief: 'param-relief-depth'
+    };
+    const DESIGN_LINK_TEXT_KEYS = { front: 'param-text-front', back: 'param-text-back' };
+    let __designLinkConsumed = false;
+
+    function clampToControlRange(input, raw) {
+      const v = parseFloat(raw);
+      if (!Number.isFinite(v)) return null;
+      const lo = parseFloat(input.min), hi = parseFloat(input.max);
+      if (!Number.isFinite(lo) || !Number.isFinite(hi)) return null;
+      const clamped = Math.min(hi, Math.max(lo, v));
+      // No step-snapping: range inputs accept exact programmatic values
+      // (presets like 11.05 mm rely on this), sliders snap on touch only.
+      return String(clamped);
+    }
+
+    function applyDesignFromURL() {
+      if (__designLinkConsumed) return;
+      __designLinkConsumed = true;
+      let params;
+      try {
+        params = new URLSearchParams(window.location.search);
+      } catch (e) { return; }
+      let touched = false;
+      const preset = params.get('preset');
+      if (preset && PRESETS[preset]) {
+        applyPreset(preset, null);
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('onclick') === `applyPreset('${preset}', event)`);
+        });
+        touched = true;
+      }
+      const shapeEl = document.getElementById('param-shape');
+      const shape = params.get('shape');
+      if (shape && shapeEl && Array.from(shapeEl.options).some(o => o.value === shape)) {
+        shapeEl.value = shape;
+        touched = true;
+      }
+      for (const key of Object.keys(DESIGN_LINK_NUM_KEYS)) {
+        const raw = params.get(key);
+        if (raw == null || raw === '') continue;
+        const input = document.getElementById(DESIGN_LINK_NUM_KEYS[key]);
+        if (!input) continue;
+        const clamped = clampToControlRange(input, raw);
+        if (clamped == null) continue;
+        input.value = clamped;
+        touched = true;
+      }
+      for (const key of Object.keys(DESIGN_LINK_TEXT_KEYS)) {
+        const raw = params.get(key);
+        if (raw == null) continue;
+        const input = document.getElementById(DESIGN_LINK_TEXT_KEYS[key]);
+        if (!input) continue;
+        input.value = raw.slice(0, 120);
+        touched = true;
+      }
+      const metal = params.get('metal');
+      if (metal && PBR_MATERIALS[metal]) {
+        setMaterial(metal);
+        touched = true;
+      }
+      if (touched) {
+        updateCoinParams();
+        showToast('Coin design loaded from shared link');
+      }
+    }
+
+    function copyDesignLink() {
+      const q = new URLSearchParams();
+      if (state.activePreset && PRESETS[state.activePreset]) q.set('preset', state.activePreset);
+      const shapeEl = document.getElementById('param-shape');
+      if (shapeEl) q.set('shape', shapeEl.value);
+      for (const key of Object.keys(DESIGN_LINK_NUM_KEYS)) {
+        const input = document.getElementById(DESIGN_LINK_NUM_KEYS[key]);
+        if (input) q.set(key, input.value);
+      }
+      for (const key of Object.keys(DESIGN_LINK_TEXT_KEYS)) {
+        const input = document.getElementById(DESIGN_LINK_TEXT_KEYS[key]);
+        if (input) q.set(key, input.value);
+      }
+      if (state.material) q.set('metal', state.material);
+      const url = window.location.origin + window.location.pathname + '?' + q.toString();
+      const done = () => showToast('Shareable design link copied!');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => showToast('Copy failed — clipboard permission denied.'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          done();
+        } catch (e) {
+          showToast('Copy failed — clipboard unavailable.');
+        }
+        ta.remove();
+      }
+    }
+
     function setMaterial(matKey) {
       state.material = matKey;
       document.querySelectorAll('.mat-chip').forEach(chip => {
@@ -2302,7 +2409,7 @@
           const data = await res.json();
           state.apiConnected = true;
           if (dot) dot.classList.remove('offline');
-          if (lbl) lbl.textContent = `Python Engine v${data.version || '2.7.0'} (:8084)`;
+          if (lbl) lbl.textContent = `Python Engine v${data.version || '2.8.0'} (:8084)`;
           if (mf) {
             mf.textContent = 'Watertight 2-Manifold (Python Engine)';
             mf.style.color = 'var(--accent-emerald)';
@@ -2332,6 +2439,7 @@
       }
 
       initThreeEngine();
+      applyDesignFromURL();
     });
   </script>
 
@@ -2354,7 +2462,7 @@
       if (window.createSovereignTutorial) {
         window.createSovereignTutorial({
           toolId: "badge3d-coin-generator",
-          toolName: "Badge3D Coin Generator v2.7.0",
+          toolName: "Badge3D Coin Generator v2.8.0",
           tagline: "Parametric 3D coins, challenge medallions, and relief meshes with watertight STL/OBJ/GLB and Marlin G-code export.",
           accentColor: "#D4AF37",
           steps: [
