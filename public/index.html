@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Badge3D Coin Studio v2.6.0 — 3D WebGL Coin &amp; Relief Token Generator</title>
+  <title>Badge3D Coin Studio v2.7.0 — 3D WebGL Coin &amp; Relief Token Generator</title>
   <meta name="description" content="Zero-egress 3D coin, medallion, and relief badge generator with real-time PBR metallic shaders, watertight 2-manifold Python STL/OBJ/GLB exports, and Marlin G-code slicer. 100% free and open-access.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -11,20 +11,20 @@
   <link rel="canonical" href="https://badge3d-coin-studio.netlify.app/">
 
   <!-- OpenGraph -->
-  <meta property="og:title" content="Badge3D Coin Studio v2.6.0 — 3D Coin &amp; Relief Token Generator">
+  <meta property="og:title" content="Badge3D Coin Studio v2.7.0 — 3D Coin &amp; Relief Token Generator">
   <meta property="og:description" content="Parametric 3D coin, medallion, and relief badge workstation with watertight STL/OBJ/GLB export and Marlin G-code slicing.">
   <meta property="og:url" content="https://badge3d-coin-studio.netlify.app/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://badge3d-coin-studio.netlify.app/assets/banner.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Badge3D Coin Generator v2.6.0 — Parametric 3D Coin, Medallion and Relief Studio">
+  <meta property="og:image:alt" content="Badge3D Coin Generator v2.7.0 — Parametric 3D Coin, Medallion and Relief Studio">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@1nc0gn30">
   <meta name="twitter:creator" content="@1nc0gn30">
-  <meta name="twitter:title" content="Badge3D Coin Studio v2.6.0 — 3D Coin &amp; Relief Token Generator">
+  <meta name="twitter:title" content="Badge3D Coin Studio v2.7.0 — 3D Coin &amp; Relief Token Generator">
   <meta name="twitter:description" content="Parametric 3D coin, medallion, and relief badge workstation with watertight STL/OBJ/GLB export and Marlin G-code slicing.">
   <meta name="twitter:image" content="https://badge3d-coin-studio.netlify.app/assets/banner.png">
   <link rel="apple-touch-icon" href="/assets/icon.png">
@@ -38,7 +38,7 @@
         "@type": ["WebApplication", "SoftwareApplication"],
         "@id": "https://badge3d-coin-studio.netlify.app/#app",
         "name": "Badge3D Coin Generator",
-        "softwareVersion": "2.6.0",
+        "softwareVersion": "2.7.0",
         "url": "https://badge3d-coin-studio.netlify.app/",
         "applicationCategory": "DesignApplication",
         "operatingSystem": "All",
@@ -1000,7 +1000,7 @@
       <img src="/assets/icon.png" alt="Badge3D Coin Generator Emblem" class="brand-logo">
       <h1 class="brand-title">
         Badge3D Coin Studio
-        <span class="brand-badge">v2.6.0</span>
+        <span class="brand-badge">v2.7.0</span>
       </h1>
     </div>
 
@@ -1066,6 +1066,7 @@
         <div class="card-header">
           <h2 class="card-title"><span class="card-icon" aria-hidden="true">⊞</span> Geometry &amp; Dimensions</h2>
         </div>
+        <div id="clampNote" role="status" style="display:none;font-size:12px;color:var(--warn, #E8B13C);padding:2px 0 8px;"></div>
 
         <div class="control-group">
           <div class="control-label-row">
@@ -1878,6 +1879,19 @@
       document.getElementById('val-serration-depth').textContent = `${state.serrationDepth.toFixed(2)} mm`;
       document.getElementById('val-relief-depth').textContent = `${state.reliefDepth.toFixed(2)} mm`;
 
+      // Surface silent physics clamps (mirrors server compute_physical_statistics).
+      const clampEl = document.getElementById('clampNote');
+      if (clampEl) {
+        const cap = state.thickness * 0.45;
+        if (state.rimHeight > cap + 1e-9) {
+          clampEl.style.display = 'block';
+          clampEl.textContent = `⚠ rim elevation ${state.rimHeight.toFixed(2)} mm clamped to ${cap.toFixed(2)} mm by thickness (STL/OBJ/GLB exports use the clamped value)`;
+        } else {
+          clampEl.style.display = 'none';
+          clampEl.textContent = '';
+        }
+      }
+
       buildProceduralCoinGeometry();
     }
 
@@ -2288,7 +2302,7 @@
           const data = await res.json();
           state.apiConnected = true;
           if (dot) dot.classList.remove('offline');
-          if (lbl) lbl.textContent = `Python Engine v${data.version || '2.6.0'} (:8084)`;
+          if (lbl) lbl.textContent = `Python Engine v${data.version || '2.7.0'} (:8084)`;
           if (mf) {
             mf.textContent = 'Watertight 2-Manifold (Python Engine)';
             mf.style.color = 'var(--accent-emerald)';
@@ -2340,7 +2354,7 @@
       if (window.createSovereignTutorial) {
         window.createSovereignTutorial({
           toolId: "badge3d-coin-generator",
-          toolName: "Badge3D Coin Generator v2.6.0",
+          toolName: "Badge3D Coin Generator v2.7.0",
           tagline: "Parametric 3D coins, challenge medallions, and relief meshes with watertight STL/OBJ/GLB and Marlin G-code export.",
           accentColor: "#D4AF37",
           steps: [

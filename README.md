@@ -6,7 +6,7 @@
 
 Parametric 3D coin, medallion, and relief mesh generator written in pure Python standard library with a Three.js WebGL workstation, built-in FDM G-code slicer, cylindrical rim milling and cryptographic security stamp engine, and JSON-RPC 2.0 MCP server.
 
-- **Version**: `2.6.0`
+- **Version**: `2.7.0`
 - **Local Workstation Port**: `127.0.0.1:8084`
 - **Zoth Studio Dossier**: [https://zoth.nullai.tech/tools/badge3d-coin-generator](https://zoth.nullai.tech/tools/badge3d-coin-generator)
 - **Author**: Neal Frazier Tech ([@1nc0gn30](https://github.com/1nc0gn30)) · [NullAI Platform](https://nullai.tech)
@@ -102,7 +102,7 @@ badge3d-coin-generator test
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET / HEAD` | `/health`, `/api/health` | Service health and version (`2.6.0`) |
+| `GET / HEAD` | `/health`, `/api/health` | Service health and version (`2.7.0`) |
 | `GET` | `/api/presets` | Unified Studio + CLI preset catalog and dimensions |
 | `GET` | `/api/stats` | Query volume (`cm³`/`mm³`), metal casting masses, and slicing estimates |
 | `GET / POST` | `/api/slice-gcode` | Slice coin geometry to G-code layers or downloadable `.gcode` (`format: "gcode"`) |
@@ -115,7 +115,7 @@ badge3d-coin-generator test
 | `POST` | `/api/edge/crypto-stamp` | Derive deterministic SHA-256 rim tooth depths and parity checksum |
 | `POST` | `/api/edge/inscribe` | Evaluate cylindrical coordinate text unwrap metrics |
 
-### Security Model (`v2.6.0`)
+### Security Model (`v2.7.0`)
 
 - **Loopback Guard**: Strict `Host` allowlist (`127.0.0.1`, `localhost`, `[::1]`) and exact-match `Origin` allowlist with `Vary: Origin` (zero wildcard CORS).
 - **Static Containment**: Canonicalized `public_root` enforcement (`is_relative_to`) rejecting `..`, `%2e%2e`, null bytes, and symlink escapes with HTTP `403`.

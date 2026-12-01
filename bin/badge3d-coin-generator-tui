@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Badge3D Coin Generator v2.6.0 — Live Telemetry & Watertight Mesh Benchmark TUI.
+"""Badge3D Coin Generator v2.7.0 — Live Telemetry & Watertight Mesh Benchmark TUI.
 
 Probes live http://127.0.0.1:8084/api/health and /api/presets, runs a real
 CoinMeshEngine watertight 2-manifold benchmark, and reports real MCP tool count.
@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 TOOL_ID = "badge3d-coin-generator"
 TOOL_NAME = "Badge3D Coin Generator"
-TOOL_VERSION = "2.6.0"
+TOOL_VERSION = "2.7.0"
 DEFAULT_PORT = 8084
 
 

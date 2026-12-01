@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified ZothOS & Host CLI Wrapper for Badge3D Coin Generator v2.6.0.
+"""Unified ZothOS & Host CLI Wrapper for Badge3D Coin Generator v2.7.0.
 
 Resolves the installed runtime cleanly across both ZothOS ISO (/opt/badge3d-coin-generator)
 and developer workspaces ($HOME/NullAITech/badge3d-coin-generator) with zero hardcoded user paths.
@@ -24,7 +24,7 @@ TOOL_DESC = (
     "Zero-egress 3D WebGL coin, medallion, and relief badge workstation with "
     "watertight 2-manifold Python STL/OBJ/GLB exports, Marlin G-code slicer, and 9 MCP tools."
 )
-TOOL_VERSION = "2.6.0"
+TOOL_VERSION = "2.7.0"
 TOOL_CATEGORY = "Media & 3D"
 TOOL_PORT = 8084
 STUDIO_URL = f"http://127.0.0.1:3000/tools/{TOOL_ID}"

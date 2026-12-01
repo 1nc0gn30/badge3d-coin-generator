@@ -73,7 +73,7 @@ from .edge_milling import (
     generate_edge_milling_profile_summary,
 )
 
-__version__ = "2.6.0"
+__version__ = "2.7.0"
 __author__ = "1nc0gn30"
 __description__ = "Pure Python 3D Parametric Coin Generator, MCP Server & CLI"
 __license__ = "MIT"

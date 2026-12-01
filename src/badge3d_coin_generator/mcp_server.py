@@ -57,7 +57,7 @@ from .mesh_engine import (
 # Version & Protocol Constants
 MCP_PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "badge3d-coin-generator"
-SERVER_VERSION = "2.6.0"
+SERVER_VERSION = "2.7.0"
 
 
 def _resolve_confined_export_path(output_path_str: Any) -> Path:
